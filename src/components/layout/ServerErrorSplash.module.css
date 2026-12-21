@@ -1,0 +1,489 @@
+/* Full-screen server-error gate.
+   The site content sits behind it with `inert`, so the error screen owns the
+   screen until the launch is ready. Colours are hard-coded so the screen looks
+   the same even when the storefront theme is set to light. */
+
+:global(html:has([data-server-error-splash])),
+:global(body:has([data-server-error-splash])) {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100dvh;
+  padding: clamp(5.5rem, 11vh, 7.5rem) clamp(1.25rem, 5vw, 3rem) clamp(4.25rem, 9vh, 5.75rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 78% 55% at 50% -8%, rgba(220, 38, 38, 0.22), transparent 62%),
+    radial-gradient(ellipse 62% 60% at 92% 108%, rgba(185, 28, 28, 0.16), transparent 65%),
+    linear-gradient(168deg, #070c13 0%, #0b1522 48%, #060b11 100%);
+  color: #e8edf5;
+  font-family: var(--font-body);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.splash::-webkit-scrollbar {
+  display: none;
+}
+
+.splash::before {
+  content: '';
+  position: absolute;
+  top: -34%;
+  left: 50%;
+  z-index: -1;
+  width: min(72rem, 130vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(239, 68, 68, 0.16) 0%,
+    rgba(239, 68, 68, 0.05) 40%,
+    transparent 68%
+  );
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: breathe 9s ease-in-out infinite alternate;
+}
+
+.texture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(248, 113, 113, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(248, 113, 113, 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 76% 72% at 50% 46%, #000 16%, transparent 78%);
+  mask-image: radial-gradient(ellipse 76% 72% at 50% 46%, #000 16%, transparent 78%);
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  inset: clamp(0.9rem, 2.2vw, 2rem);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: clamp(1.75rem, 3.6vw, 3rem);
+  height: clamp(1.75rem, 3.6vw, 3rem);
+  border: 0 solid rgba(239, 68, 68, 0.5);
+}
+
+.cornerTopLeft {
+  top: 0;
+  left: 0;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.cornerTopRight {
+  top: 0;
+  right: 0;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.cornerBottomLeft {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.cornerBottomRight {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+.topbar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4.5rem;
+  padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(7, 12, 19, 0.82), rgba(7, 12, 19, 0));
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.brandMark {
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #fbf8f2;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
+}
+
+.brandLogo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.22);
+}
+
+.brandText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.brandName {
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: #f1f5f9;
+}
+
+.brandSub {
+  color: #647689;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.statusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.8rem;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #fca5a5;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55);
+  animation: pulse 2s ease-out infinite;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.85rem, 1.7vh, 1.25rem);
+  width: 100%;
+  max-width: 44rem;
+  margin: auto 0;
+  text-align: center;
+}
+
+.codeBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.9rem;
+  border: 1px solid rgba(239, 68, 68, 0.32);
+  border-radius: 999px;
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  animation: rise 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.code {
+  margin-top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: clamp(5.75rem, 15vw, 11.5rem);
+  font-weight: 700;
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  background: linear-gradient(180deg, #ff7373 0%, #ef4444 42%, #8f1414 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 16px 44px rgba(220, 38, 38, 0.32));
+  user-select: none;
+  animation: codeGlow 4.5s ease-in-out infinite alternate;
+}
+
+.title {
+  max-width: 34rem;
+  margin: 0;
+  color: #f1f6fc;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.8vw, 2.65rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  animation: rise 0.8s 0.08s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.title em {
+  color: #f87171;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.copy {
+  max-width: 33rem;
+  margin: 0;
+  color: #93a3b8;
+  font-size: clamp(0.92rem, 1.4vw, 1.02rem);
+  line-height: 1.7;
+  text-wrap: pretty;
+  animation: rise 0.8s 0.14s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.diagnostics {
+  display: grid;
+  gap: 0.5rem;
+  width: min(33rem, 100%);
+  margin: 0.35rem 0 0;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-left: 2px solid #dc2626;
+  border-radius: 0.75rem;
+  background: rgba(10, 17, 27, 0.82);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  text-align: left;
+  animation: rise 0.8s 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.diagRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+}
+
+.diagRow:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.diagRow dt {
+  color: #6f8298;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.diagRow dd {
+  margin: 0;
+  color: #dce6f2;
+  font-size: 0.71rem;
+  font-weight: 500;
+  text-align: right;
+  word-break: break-word;
+}
+
+.diagError {
+  color: #f87171 !important;
+}
+
+.retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 0.2rem;
+  padding: 0.8rem 1.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-decoration: none;
+  text-transform: uppercase;
+  box-shadow:
+    0 10px 30px rgba(220, 38, 38, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    filter var(--transition-fast);
+  animation: rise 0.8s 0.26s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.retry:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.07);
+  box-shadow:
+    0 14px 36px rgba(220, 38, 38, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.retry:active {
+  transform: translateY(0);
+  filter: brightness(0.96);
+}
+
+.retry:focus-visible {
+  outline: 2px solid #fca5a5;
+  outline-offset: 3px;
+}
+
+.hint {
+  margin: 0;
+  color: #647689;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  animation: rise 0.8s 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+.footer {
+  position: absolute;
+  right: 0;
+  bottom: clamp(1.25rem, 3.5vh, 2.1rem);
+  left: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 0 1.5rem;
+  color: #52657b;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.6);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 7px rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.75;
+    transform: translateX(-50%) scale(1);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@keyframes codeGlow {
+  from {
+    filter: drop-shadow(0 16px 44px rgba(220, 38, 38, 0.24));
+  }
+  to {
+    filter: drop-shadow(0 16px 62px rgba(220, 38, 38, 0.45));
+  }
+}
+
+@media (max-height: 780px) {
+  .splash {
+    padding-top: 5.25rem;
+    padding-bottom: 3.75rem;
+  }
+
+  .content {
+    gap: 0.7rem;
+  }
+
+  .code {
+    font-size: clamp(4.75rem, 13vh, 8rem);
+  }
+
+  .footer {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .topbar {
+    height: 4rem;
+  }
+
+  .brandSub {
+    display: none;
+  }
+
+  .statusChip {
+    padding: 0.38rem 0.65rem;
+    font-size: 0.56rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash::before,
+  .statusDot,
+  .codeBadge,
+  .code,
+  .title,
+  .copy,
+  .diagnostics,
+  .retry,
+  .hint {
+    animation: none;
+  }
+}

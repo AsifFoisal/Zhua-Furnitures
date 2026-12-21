@@ -5,6 +5,7 @@ import './globals.css';
 import ClientChrome from '@/components/layout/ClientChrome';
 import AppToaster from '@/components/ui/AppToaster';
 import FdProcessedIdSanitizer from '@/components/layout/FdProcessedIdSanitizer';
+import ServerErrorSplash from '@/components/layout/ServerErrorSplash';
 import { getCanonicalSiteUrl } from '@/lib/site-url';
 import { THEME_STORAGE_KEY } from '@/lib/theme';
 
@@ -98,8 +99,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <body suppressHydrationWarning>
         <FdProcessedIdSanitizer />
-        <AppToaster />
-        <ClientChrome>{children}</ClientChrome>
+        {/* Site is gated behind the error splash: the storefront stays
+            rendered underneath but is removed from the pointer, focus and
+            accessibility trees so nothing behind it can be reached. */}
+        <div aria-hidden="true" inert>
+          <AppToaster />
+          <ClientChrome>{children}</ClientChrome>
+        </div>
+        <ServerErrorSplash />
       </body>
     </html>
   );
